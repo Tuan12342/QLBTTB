@@ -283,7 +283,7 @@ function SidebarMenu() {
                 : `Your trial has ended`}
             </Typography>
             <Typography color={'white'} fontSize={'14px'}>
-              You are on the {company.subscription.subscriptionPlan.name} plan
+              {t('You are on the {{plan}} plan', { plan: company.subscription.subscriptionPlan.name })}
             </Typography>
             <Button
               component={Link}
@@ -302,7 +302,7 @@ function SidebarMenu() {
               color="primary"
               sx={{ mt: 1 }}
             >
-              Upgrade
+              {t('upgrade')}
             </Button>
           </Stack>
         )}

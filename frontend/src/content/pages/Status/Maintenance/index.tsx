@@ -33,7 +33,7 @@ function StatusMaintenance() {
   return (
     <>
       <Helmet>
-        <title>Status - Maintenance</title>
+        <title>{t("Status - Maintenance")}</title>
       </Helmet>
       <MainContent>
         <Container maxWidth="md">

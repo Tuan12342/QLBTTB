@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import React, { useRef, useState } from 'react';
 
 interface AudioPlayerProps {
@@ -35,13 +36,13 @@ const AudioPlayer: React.FC<AudioPlayerProps> = ({ url }) => {
       <audio ref={audioRef} src={url}>
       </audio>
       <button onClick={playAudio} disabled={isPlaying}>
-        Play
+        {t("Play")}
       </button>
       <button onClick={pauseAudio} disabled={!isPlaying}>
-        Pause
+        {t("Pause")}
       </button>
       <button onClick={stopAudio} disabled={!isPlaying}>
-        Stop
+        {t("Stop")}
       </button>
     </div>
   );

@@ -66,7 +66,7 @@ function RegisterWizard() {
   return (
     <>
       <Helmet>
-        <title>Register - Wizard</title>
+        <title>{t("Register - Wizard")}</title>
       </Helmet>
       <MainContent>
         <Container
@@ -334,7 +334,7 @@ function RegisterWizard() {
                       variant="contained"
                       href="/account/login-basic"
                     >
-                      Continue to sign in
+                      {t("Continue to sign in")}
                     </Button>
                   </Container>
                 </Box>

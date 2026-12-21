@@ -1,4 +1,5 @@
 import i18n from 'i18next';
+import vi from './translations/vi';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { FlagComponent } from 'country-flag-icons/react/1x1';
@@ -12,6 +13,7 @@ import {
   PL,
   TR,
   US,
+  VN,
   SA,
   IT,
   SE,
@@ -25,6 +27,7 @@ import {
 
 // ─── Lazy translation loaders ────────────────────────────────────────────────
 const translationLoaders: Record<string, () => Promise<{ default: object }>> = {
+  vi: async () => ({ default: vi }),
   de: () => import('./translations/de'),
   en: () => import('./translations/en'),
   es: () => import('./translations/es'),
@@ -45,6 +48,7 @@ const translationLoaders: Record<string, () => Promise<{ default: object }>> = {
 
 // ─── Lazy date-fns locale loaders ────────────────────────────────────────────
 const dateLocaleLoaders: Record<string, () => Promise<DateLocale>> = {
+  vi: () => import('date-fns/locale').then((m) => m.vi),
   en: () => import('date-fns/locale').then((m) => m.enUS),
   fr: () => import('date-fns/locale').then((m) => m.fr),
   es: () => import('date-fns/locale').then((m) => m.es),
@@ -66,6 +70,7 @@ const dateLocaleLoaders: Record<string, () => Promise<DateLocale>> = {
 // ─── Lazy FullCalendar locale loaders ────────────────────────────────────────
 const calendarLocaleLoaders: Record<string, () => Promise<LocaleSingularArg>> =
   {
+    vi: () => import('@fullcalendar/core/locales/vi').then((m) => m.default),
     en: () => import('@fullcalendar/core/locales/en-gb').then((m) => m.default),
     fr: () => import('@fullcalendar/core/locales/fr').then((m) => m.default),
     es: () => import('@fullcalendar/core/locales/es').then((m) => m.default),
@@ -86,16 +91,16 @@ const calendarLocaleLoaders: Record<string, () => Promise<LocaleSingularArg>> =
     ja: () => import('@fullcalendar/core/locales/ja').then((m) => m.default)
   };
 
-// ─── i18n init (no resources bundled upfront) ────────────────────────────────
+// Bundle Vietnamese so the initial render already has translated labels.
 i18n
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: {},
+    resources: { vi: { translation: vi } },
     partialBundledLanguages: true,
     supportedLngs: Object.keys(translationLoaders),
     keySeparator: false,
-    fallbackLng: 'en',
+    fallbackLng: ['vi', 'en'],
     react: {
       useSuspense: true
     },
@@ -103,9 +108,9 @@ i18n
       escapeValue: false
     },
     detection: {
-      order: ['querystring', 'localStorage', 'navigator'],
+      order: ['querystring', 'localStorage'],
       lookupQuerystring: 'lang',
-      lookupLocalStorage: 'lang',
+      lookupLocalStorage: 'atlas.uiLanguage',
       caches: ['localStorage'],
       convertDetectedLanguage: (lng) => {
         const lower = lng.toLowerCase();
@@ -171,6 +176,7 @@ export const getCalendarLocale = async (
 // ─── Types & static metadata ─────────────────────────────────────────────────
 
 export type SupportedLanguage =
+  | 'VI'
   | 'DE'
   | 'EN'
   | 'FR'
@@ -193,6 +199,7 @@ export const supportedLanguages: {
   label: string;
   Icon: FlagComponent;
 }[] = [
+  { code: 'vi', label: 'Tiếng Việt', Icon: VN },
   { code: 'en', label: 'English', Icon: US },
   { code: 'fr', label: 'French', Icon: FR },
   { code: 'es', label: 'Spanish', Icon: ES },

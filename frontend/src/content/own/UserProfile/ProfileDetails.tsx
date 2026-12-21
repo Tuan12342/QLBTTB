@@ -35,7 +35,6 @@ function ProfileDetails() {
   const { t }: { t: any } = useTranslation();
   const {
     user,
-    companySettings,
     userSettings,
     fetchUserSettings,
     patchUserSettings,
@@ -69,13 +68,9 @@ function ProfileDetails() {
     phone: { value: user.phone, title: t('phone') },
     jobTitle: { value: user.jobTitle, title: t('job_title') },
     language: {
-      value: user.language || companySettings.generalPreferences.language,
+      value: internationalization.language.toUpperCase() as SupportedLanguage,
       label: supportedLanguages.find(
-        (lang) =>
-          lang.code ===
-          (
-            user.language || companySettings.generalPreferences.language
-          ).toLowerCase()
+        (lang) => lang.code === internationalization.language
       )?.label,
       title: t('language')
     }
@@ -171,7 +166,10 @@ function ProfileDetails() {
         ) => {
           setSubmitting(true);
           const { language } = _values;
-          return patchUser(_values)
+          return patchUser({
+            ..._values,
+            language: language === 'VI' ? user.language : language
+          })
             .then(() => {
               switchLanguage({ lng: language.toLowerCase() });
             })

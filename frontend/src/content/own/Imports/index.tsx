@@ -372,7 +372,7 @@ const Import = ({}: OwnProps) => {
   const downloadTemplate = () => {
     api
       .get<any>(
-        `import/download-template?language=${i18n.language.toUpperCase()}&importEntity=${entity
+        `import/download-template?language=${i18n.language === 'vi' ? 'EN' : i18n.language.toUpperCase()}&importEntity=${entity
           .toUpperCase()
           .replace('-', '_')
           .substring(0, entity.length - 1)}`,

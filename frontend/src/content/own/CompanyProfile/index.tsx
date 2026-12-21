@@ -25,7 +25,7 @@ function CompanyProfile() {
   return (
     <>
       <Helmet>
-        <title>{company.name} - Company Details</title>
+        <title>{company.name} - {t('company_details')}</title>
       </Helmet>
       <Box
         sx={{

@@ -119,18 +119,20 @@ function GeneralSettings() {
                   <Grid container spacing={2}>
                     <Grid item xs={12}>
                       <Typography variant="h6" sx={{ mb: 0.5 }}>
-                        {t('language')}
+                        {t('browser_language', t('language'))}
                       </Typography>
                       <Field
                         onChange={(event) => {
-                          patchGeneralPreferences({
-                            language: event.target.value
-                          });
+                          if (event.target.value !== 'VI') {
+                            patchGeneralPreferences({
+                              language: event.target.value
+                            });
+                          }
                           switchLanguage({
                             lng: event.target.value.toLowerCase()
                           });
                         }}
-                        value={generalPreferences.language}
+                        value={internationalization.language.toUpperCase()}
                         as={Select}
                         name="language"
                       >

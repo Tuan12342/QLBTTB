@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { Box, Typography } from '@mui/material';
 
 import Logo from 'src/components/LogoSign';
@@ -29,7 +30,7 @@ function AppInit() {
               window.open('https://www.intel-loop.com/', '_blank');
             }}
           >
-            Powered by Intelloop
+            {t('Powered by')} Intelloop
           </Typography>
         )}
       </Box>

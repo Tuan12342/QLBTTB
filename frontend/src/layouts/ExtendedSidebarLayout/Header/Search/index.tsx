@@ -343,7 +343,7 @@ function HeaderSearch() {
                           }}
                           fontSize="small"
                         />
-                        <Typography>Analytics dashboard</Typography>
+                        <Typography>{t("Analytics dashboard")}</Typography>
                       </Box>
                       <Box>
                         <Tooltip
@@ -374,7 +374,7 @@ function HeaderSearch() {
                           }}
                           fontSize="small"
                         />
-                        <Typography>Top navigation layout</Typography>
+                        <Typography>{t("Top navigation layout")}</Typography>
                       </Box>
                       <Box>
                         <Tooltip
@@ -414,7 +414,7 @@ function HeaderSearch() {
                           }}
                           fontSize="small"
                         />
-                        <Typography>Hospital overview page</Typography>
+                        <Typography>{t("Hospital overview page")}</Typography>
                       </Box>
                       <Box>
                         <Tooltip

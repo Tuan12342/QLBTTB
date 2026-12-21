@@ -22,7 +22,7 @@ public interface RequestRepository extends JpaRepository<Request, Long>, JpaSpec
 
     Collection<Request> findByCreatedAtBetweenAndCompany_Id(Date date1, Date date2, Long id);
 
-    @Query("SELECT COUNT(r) FROM Request r WHERE r.workOrder IS NULL AND r.cancelled = false and r.company" +
+    @Query("SELECT COUNT(r) FROM Request r WHERE r.workOrder IS NULL AND r.engineeringSignedAt IS NULL AND r.cancelled = false and r.company" +
             ".id=:companyId")
     Integer countPending(@Param("companyId") Long companyId);
 

@@ -19,6 +19,29 @@ import {
 } from './config';
 import { ZendeskProvider } from 'react-use-zendesk';
 import * as Sentry from '@sentry/react';
+import i18n from './i18n/i18n';
+import { setLocale } from 'yup';
+
+if (i18n.language === 'vi') {
+  setLocale({
+    mixed: {
+      required: 'Trường này là bắt buộc',
+      notType: 'Giá trị không hợp lệ'
+    },
+    string: {
+      min: 'Vui lòng nhập ít nhất ${min} ký tự',
+      max: 'Vui lòng nhập tối đa ${max} ký tự',
+      email: 'Địa chỉ email không hợp lệ',
+      url: 'Đường dẫn không hợp lệ'
+    },
+    number: {
+      min: 'Giá trị phải từ ${min} trở lên',
+      max: 'Giá trị không được vượt quá ${max}',
+      integer: 'Vui lòng nhập số nguyên',
+      positive: 'Giá trị phải lớn hơn 0'
+    }
+  });
+}
 
 Sentry.init({
   dsn: sentryDsn,
@@ -41,7 +64,7 @@ ReactDOM.render(
             <ZendeskProvider apiKey={zendeskKey}>
               <AuthProvider>
                 <Sentry.ErrorBoundary
-                  fallback={<div>Something went wrong.</div>}
+                  fallback={<div>{i18n.t('images_add_task_failure')}</div>}
                 >
                   <App />
                 </Sentry.ErrorBoundary>

@@ -10,6 +10,12 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Schema(description = "Request DTO for displaying maintenance request details in API responses")
 public class RequestShowDTO extends WorkOrderBaseShowDTO {
+    private Long reviewTeamId;
+    private String reviewTeamName;
+    private String workshopSignedBy;
+    private java.util.Date workshopSignedAt;
+    private String engineeringSignedBy;
+    private java.util.Date engineeringSignedAt;
     @Schema(description = "Whether the request has been cancelled")
     private boolean cancelled;
 

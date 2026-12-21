@@ -1,0 +1,9 @@
+services:
+  api:
+    image: atlas-cmms-backend-local:vicem
+    build: ./api
+    pull_policy: never
+  frontend:
+    image: atlas-cmms-frontend-local:vi
+    build: ./frontend
+    pull_policy: never

@@ -230,7 +230,7 @@ const ThemeSettings: FC = () => {
               }}
               variant="body1"
             >
-              Layout Blueprints
+              {t("Layout Blueprints")}
             </Typography>
             <Button
               fullWidth
@@ -242,7 +242,7 @@ const ThemeSettings: FC = () => {
               aria-expanded={open ? 'true' : undefined}
               onClick={openMenu}
             >
-              Choose layout
+              {t("Choose layout")}
             </Button>
             <Menu
               disableScrollLock
@@ -265,7 +265,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/extended-sidebar/dashboards"
               >
-                Extended Sidebar
+                {t("Extended Sidebar")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -274,7 +274,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/accent-header/dashboards"
               >
-                Accent Header
+                {t("Accent Header")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -283,7 +283,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/accent-sidebar/dashboards"
               >
-                Accent Sidebar
+                {t("Accent Sidebar")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -292,7 +292,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/boxed-sidebar/dashboards"
               >
-                Boxed Sidebar
+                {t("Boxed Sidebar")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -301,7 +301,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/collapsed-sidebar/dashboards"
               >
-                Collapsed Sidebar
+                {t("Collapsed Sidebar")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -310,7 +310,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/bottom-navigation/dashboards"
               >
-                Bottom Navigation
+                {t("Bottom Navigation")}
               </MenuItem>
               <MenuItem
                 sx={{
@@ -319,7 +319,7 @@ const ThemeSettings: FC = () => {
                 component={NavLink}
                 to="/top-navigation/dashboards"
               >
-                Top Navigation
+                {t("Top Navigation")}
               </MenuItem>
             </Menu>
           </Box>
@@ -335,7 +335,7 @@ const ThemeSettings: FC = () => {
               }}
               variant="body1"
             >
-              Light color schemes
+              {t("Light color schemes")}
             </Typography>
             <Stack alignItems="center" spacing={2}>
               <Tooltip placement="left" title="Pure Light" arrow>

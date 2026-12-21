@@ -12,6 +12,7 @@ import com.grash.model.enums.PermissionEntity;
 import com.grash.model.enums.RoleType;
 import com.grash.security.CurrentUser;
 import com.grash.service.RequestService;
+import com.grash.service.WorkshopReviewService;
 import com.grash.utils.TenantAspectUtils;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -30,6 +31,19 @@ import org.springframework.web.bind.annotation.*;
 public class RequestController {
 
     private final RequestService requestService;
+    private final WorkshopReviewService reviews;
+
+    @GetMapping("/review-profile")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public WorkshopReviewService.Profile profile(@CurrentUser User user) {
+        return reviews.profile(user);
+    }
+
+    @PatchMapping("/{id}/sign/{stage}")
+    @PreAuthorize("hasRole('ROLE_CLIENT')")
+    public RequestShowDTO sign(@PathVariable Long id, @PathVariable String stage, @CurrentUser User user) {
+        return requestMapper.toShowDto(reviews.sign(id,stage,user));
+    }
     private final RequestMapper requestMapper;
     private final WorkOrderMapper workOrderMapper;
 

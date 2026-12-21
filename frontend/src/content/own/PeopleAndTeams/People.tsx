@@ -502,7 +502,7 @@ const People = ({ openModal, handleCloseModal, initialEmail }: PropsType) => {
           <SearchInput onChange={debouncedQueryChange} />
         </Box>
         <Stack direction="row" spacing={1} alignItems="center">
-          <Typography>Enabled Only</Typography>
+          <Typography>{t('enabled_only', 'Enabled Only')}</Typography>
           <Switch
             checked={enabledOnly}
             onChange={() => setEnabledOnly((prevState) => !prevState)}

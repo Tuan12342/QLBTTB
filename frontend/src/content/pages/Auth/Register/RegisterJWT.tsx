@@ -76,7 +76,10 @@ function RegisterJWT({
       lastName: Yup.string().max(255).required(t('required_lastName')),
       companyName: Yup.string().max(255).required(t('required_company')),
       phone: Yup.string().matches(phoneRegExp, t('invalid_phone')),
-      password: Yup.string().min(12).max(128).required(t('required_password'))
+      password: Yup.string()
+        .min(12, t('invalid_password'))
+        .max(128)
+        .required(t('required_password'))
     };
     if (role) {
       const keysToDelete = ['companyName'];
@@ -94,7 +97,8 @@ function RegisterJWT({
       onSubmit={async (values, { setErrors, setStatus, setSubmitting }) => {
         setSubmitting(true);
         const valuesClone = { ...values };
-        valuesClone.language = getLanguage.toUpperCase();
+        valuesClone.language =
+          getLanguage === 'vi' ? 'EN' : getLanguage.toUpperCase();
         valuesClone.subscriptionPlanId = subscriptionPlanId;
         valuesClone.phone =
           (values.countryCode ? `+${values.countryCode.phone}` : '') +

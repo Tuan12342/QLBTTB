@@ -54,7 +54,7 @@ function UserProfile() {
   return (
     <>
       <Helmet>
-        <title>{user.firstName} - Profile Details</title>
+        <title>{user.firstName} - {t('personal_details')}</title>
       </Helmet>
       <Grid
         sx={{

@@ -533,10 +533,6 @@ export const AuthProvider: FC<AuthProviderProps> = (props) => {
   const [state, dispatch] = useReducer(reducer, initialAuthState);
   const { loginUser: loginZendesk, logoutUser: logoutZendesk } = useZendesk();
   const utmParams = useUtmTracker();
-  const switchLanguage = async ({ lng }: { lng: any }) => {
-    await loadLanguage(lng);
-    internationalization.changeLanguage(lng);
-  };
   const updateUserInfos = async () => {
     const user = await getUserInfos();
     setCompanyId(user.companyId);
@@ -546,11 +542,14 @@ export const AuthProvider: FC<AuthProviderProps> = (props) => {
     user: UserResponseDTO,
     companySettings: CompanySettings
   ) => {
-    switchLanguage({
-      lng:
-        user.language?.toLowerCase() ||
-        companySettings.generalPreferences.language.toLowerCase()
-    });
+    // The Docker API does not yet persist Vietnamese as a profile language.
+    if (internationalization.language !== 'vi') {
+      const lang = (
+        user.language || companySettings.generalPreferences.language
+      ).toLowerCase();
+      await loadLanguage(lang);
+      await internationalization.changeLanguage(lang);
+    }
     if (clarityId)
       Clarity.identify(
         user.email,

@@ -48,6 +48,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class RequestService {
     private final RequestRepository requestRepository;
+    private final WorkshopReviewService reviews;
     private final WorkOrderService workOrderService;
     private final RequestMapper requestMapper;
     private final EntityManager em;
@@ -245,9 +246,11 @@ public class RequestService {
                             case "CANCELLED":
                                 return criteriaBuilder.equal(requestRoot.get("cancelled"), true);
                             case "APPROVED":
-                                return criteriaBuilder.isNotNull(requestRoot.get("workOrder"));
+                                return criteriaBuilder.or(criteriaBuilder.isNotNull(requestRoot.get("workOrder")),
+                                        criteriaBuilder.isNotNull(requestRoot.get("engineeringSignedAt")));
                             case "PENDING":
                                 return criteriaBuilder.and(criteriaBuilder.isNull(requestRoot.get("workOrder")),
+                                        criteriaBuilder.isNull(requestRoot.get("engineeringSignedAt")),
                                         criteriaBuilder.equal(requestRoot.get("cancelled"), false));
                             default:
                                 return null;
@@ -295,7 +298,14 @@ public class RequestService {
                     searchCriteria.filterCompany(user);
                 }
                 boolean canViewOthers = user.getRole().getViewOtherPermissions().contains(PermissionEntity.REQUESTS);
-                if (!canViewOthers) {
+                WorkshopReviewService.Profile profile = reviews.profile(user);
+                if (profile.supervisor()) {
+                    searchCriteria.getFilterFields().add(FilterField.builder()
+                            .field("reviewTeamId").operation("eq").value(profile.teamId()).build());
+                } else if (profile.engineering()) {
+                    searchCriteria.getFilterFields().add(FilterField.builder()
+                            .field("workshopSignedAt").operation("nn").build());
+                } else if (!canViewOthers) {
                     searchCriteria.filterCreatedBy(user);
                 }
             } else throw new CustomException("Access Denied", HttpStatus.FORBIDDEN);
@@ -307,7 +317,10 @@ public class RequestService {
         Optional<Request> optionalRequest = requestRepository.findById(id);
         if (optionalRequest.isPresent()) {
             Request savedRequest = optionalRequest.get();
-            if (savedRequest.canBeViewedBy(user)) {
+            WorkshopReviewService.Profile profile = reviews.profile(user);
+            boolean scoped = profile.supervisor() || profile.engineering();
+            if (scoped ? profile.canRead(savedRequest) && user.getRole().getViewPermissions().contains(PermissionEntity.REQUESTS)
+                       : savedRequest.canBeViewedBy(user)) {
                 return savedRequest;
             } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
         } else throw new CustomException("Not found", HttpStatus.NOT_FOUND);
@@ -316,8 +329,14 @@ public class RequestService {
     @Transactional
     public Request create(RequestPostDTO requestReq, User user) {
         if (user.getRole().getCreatePermissions().contains(PermissionEntity.REQUESTS)) {
+            requestReq.setId(null);
+            reviews.route(requestReq, user);
             Request createdRequest = create(requestReq, user.getCompany());
-            onRequestCreation(createdRequest, user.getCompany(), user.getFullName());
+            if (createdRequest.getReviewTeamId() != null) {
+                reviews.notifyNext(createdRequest, false);
+            } else {
+                onRequestCreation(createdRequest, user.getCompany(), user.getFullName());
+            }
             return createdRequest;
         } else throw new CustomException("Access denied", HttpStatus.FORBIDDEN);
     }
@@ -359,9 +378,15 @@ public class RequestService {
 
     @Transactional
     public Request patch(Long id, RequestPatchDTO request, User user) {
-        Optional<Request> optionalRequest = requestRepository.findById(id);
+        Optional<Request> optionalRequest = requestRepository.findByIdForUpdate(id);
         if (optionalRequest.isPresent()) {
             Request savedRequest = optionalRequest.get();
+            if (savedRequest.getReviewTeamId()!=null) {
+                reviews.checkEdit(savedRequest, user);
+                if (request.isCancelled())
+                    throw new CustomException("Không thể hủy phiếu khi chỉnh sửa", HttpStatus.CONFLICT);
+                return update(id, request, user.getCompany());
+            }
             if (savedRequest.getWorkOrder() != null) {
                 throw new CustomException("Can't patch an approved request", HttpStatus.NOT_ACCEPTABLE);
             }
@@ -388,6 +413,8 @@ public class RequestService {
         Optional<Request> optionalRequest = requestRepository.findByIdForUpdate(id);
         if (optionalRequest.isPresent()) {
             Request savedRequest = optionalRequest.get();
+            if (savedRequest.getReviewTeamId()!=null)
+                throw new CustomException("Hãy giao việc trong mục Sửa chữa VICEM sau khi đủ hai cấp duyệt", HttpStatus.CONFLICT);
             if (savedRequest.getWorkOrder() != null) {
                 if (!runWorkflows) {
                     return savedRequest.getWorkOrder();
@@ -463,6 +490,8 @@ public class RequestService {
         Optional<Request> optionalRequest = requestRepository.findByIdForUpdate(id);
         if (optionalRequest.isPresent()) {
             Request savedRequest = optionalRequest.get();
+            if (savedRequest.getReviewTeamId()!=null)
+                throw new CustomException("Phiếu thuộc quy trình duyệt của xưởng", HttpStatus.CONFLICT);
             if (savedRequest.getWorkOrder() != null) {
                 throw new CustomException("Request is already approved", HttpStatus.NOT_ACCEPTABLE);
             }
@@ -521,10 +550,17 @@ public class RequestService {
         } else throw new CustomException("Request not found", HttpStatus.NOT_FOUND);
     }
 
+    private void checkDeletable(Request r, User user) {
+        if (r.getReviewTeamId()!=null && (r.getWorkshopSignedAt()!=null || !user.getId().equals(r.getCreatedBy())))
+            throw new CustomException("Chỉ người lập được xóa trước khi xưởng duyệt", HttpStatus.CONFLICT);
+    }
+
+    @Transactional
     public void deleteByIdAndUser(Long id, User user) {
-        Optional<Request> optionalRequest = requestRepository.findById(id);
+        Optional<Request> optionalRequest = requestRepository.findByIdForUpdate(id);
         if (optionalRequest.isPresent()) {
             Request savedRequest = optionalRequest.get();
+            checkDeletable(savedRequest, user);
             if (savedRequest.canBeDeletedBy(user)) {
                 delete(id);
             } else throw new CustomException("Forbidden", HttpStatus.FORBIDDEN);

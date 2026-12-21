@@ -17,7 +17,7 @@ import 'react-date-range/dist/styles.css';
 import 'react-date-range/dist/theme/default.css';
 import { useTranslation } from 'react-i18next';
 import { format } from 'date-fns';
-import en from 'date-fns/locale/en-US';
+import useDateLocale from 'src/hooks/useDateLocale';
 import useAuth from '../../../hooks/useAuth';
 import BusinessTwoToneIcon from '@mui/icons-material/BusinessTwoTone';
 
@@ -102,8 +102,9 @@ export default function ({
       )?.childCompanyName
     : null;
 
-  const displayStartDate = start ? format(start, 'MMM dd, yyyy') : '';
-  const displayEndDate = end ? format(end, 'MMM dd, yyyy') : '';
+  const locale = useDateLocale();
+  const displayStartDate = start ? format(start, 'PP', { locale }) : '';
+  const displayEndDate = end ? format(end, 'PP', { locale }) : '';
 
   return (
     <>
@@ -176,7 +177,7 @@ export default function ({
           ranges={state}
           onChange={handleSelect}
           months={2}
-          locale={en}
+          locale={locale}
           direction="horizontal"
           rangeColors={[theme.palette.primary.main]}
         />

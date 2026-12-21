@@ -106,7 +106,9 @@ export default function RequestPortalPublicPage() {
     if (portal) {
       const configs = buildDefaultConfigs(portal.fields);
       setFieldConfigs(configs);
-      i18n.changeLanguage(portal.companyLanguage.toLowerCase());
+      if (i18n.language !== 'vi') {
+        i18n.changeLanguage(portal.companyLanguage.toLowerCase());
+      }
     }
   }, [portal]);
 
@@ -409,7 +411,7 @@ export default function RequestPortalPublicPage() {
                   window.open(brandConfig.website, '_blank');
                 }}
               >
-                Powered by {brandConfig.name}
+                {t("Powered by")} {brandConfig.name}
               </Typography>
               {languageSwitcher}
             </Stack>

@@ -121,7 +121,8 @@ function App() {
   const [dateFnsLocale, setDateFnsLocale] = useState<Locale>(enUS);
 
   useEffect(() => {
-    const lang = i18n.language || 'en';
+    const lang = i18n.language || 'vi';
+    document.documentElement.lang = lang.replace('_', '-');
     loadLanguage(lang);
     getDateLocale(lang).then(setDateFnsLocale);
   }, [i18n.language]);

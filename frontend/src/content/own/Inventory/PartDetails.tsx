@@ -252,7 +252,7 @@ export default function PartDetails(props: PartDetailsProps) {
                         variant="h6"
                         sx={{ color: theme.colors.alpha.black[70] }}
                       >
-                        Assigned users
+                        {t("Assigned users")}
                       </Typography>
                       {part.assignedTo.map((user) => (
                         <Link

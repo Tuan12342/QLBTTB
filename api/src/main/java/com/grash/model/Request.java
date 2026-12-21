@@ -1,6 +1,7 @@
 package com.grash.model;
 
 import com.grash.dto.IdDTO;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.grash.model.abstracts.WorkOrderBase;
 import com.grash.model.enums.PermissionEntity;
 import io.swagger.v3.oas.annotations.media.ArraySchema;
@@ -25,6 +26,19 @@ public class Request extends WorkOrderBase {
 
     @Schema(description = "Custom identifier for the request")
     private String customId;
+
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private Long reviewTeamId;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String reviewTeamName;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String workshopSignedBy;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private java.util.Date workshopSignedAt;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private String engineeringSignedBy;
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    private java.util.Date engineeringSignedAt;
 
     @Schema(description = "Whether the request has been cancelled")
     private boolean cancelled;

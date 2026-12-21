@@ -10,7 +10,7 @@ function Connectors() {
         {t('connectors')}
       </Typography>
       <Typography variant="body2" color="textSecondary">
-        Coming soon...
+        {t("Coming soon...")}
       </Typography>
     </Box>
   );

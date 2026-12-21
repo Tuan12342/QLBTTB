@@ -103,7 +103,7 @@ function StatusComingSoon() {
   return (
     <>
       <Helmet>
-        <title>Status - Coming Soon</title>
+        <title>{t("Status - Coming Soon")}</title>
       </Helmet>
       <MainContent>
         <Container maxWidth="md">
@@ -140,7 +140,7 @@ function StatusComingSoon() {
           </Box>
 
           <Box display="flex" justifyContent="center">
-            {timerComponents.length ? timerComponents : <>Time's up!</>}
+            {timerComponents.length ? timerComponents : <>{t("Time's up!")}</>}
           </Box>
 
           <Container maxWidth="sm">

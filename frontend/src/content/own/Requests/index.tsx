@@ -35,6 +35,9 @@ import Form from '../components/form';
 import * as Yup from 'yup';
 import { IField } from '../type';
 import RequestDetails from './RequestDetails';
+import api from 'src/utils/api';
+import { ReviewProfile, reviewStatus } from './Review';
+import Repairs from './Repairs';
 import { useNavigate, useParams } from 'react-router-dom';
 import { isNumeric } from '../../../utils/validators';
 import { CustomSnackBarContext } from '../../../contexts/CustomSnackBarContext';
@@ -127,6 +130,7 @@ function Requests() {
   } = useAuth();
   const { workOrderRequestConfiguration } = companySettings;
   const [currentRequest, setCurrentRequest] = useState<Request>();
+  const [profile, setProfile] = useState<ReviewProfile>();
   const { uploadFiles, getFormattedDate } = useContext(CompanySettingsContext);
   const { requestId } = useParams();
   const dispatch = useDispatch();
@@ -180,6 +184,12 @@ function Requests() {
     fieldMapping
   });
   const { showSnackBar } = useContext(CustomSnackBarContext);
+  useEffect(() => {
+    api
+      .get<ReviewProfile>('requests/review-profile')
+      .then(setProfile)
+      .catch(() => showSnackBar('Không tải được quyền duyệt phiếu', 'error'));
+  }, [user.id]);
   const navigate = useNavigate();
   const handleOpenDrawer = (request: Request) => {
     setCurrentRequest(request);
@@ -310,6 +320,8 @@ function Requests() {
       header: () => t('status'),
       cell: (info) => {
         const row = info.row.original;
+        if (row.reviewTeamId && !row.cancelled && !row.workOrder)
+          return reviewStatus(row);
         return row.cancelled
           ? t('rejected')
           : row.workOrder
@@ -343,7 +355,9 @@ function Requests() {
       size: 150
     })
   ];
-  const defaultFields: Array<IField> = [...getWOBaseFields(t, customFields)];
+  const defaultFields: Array<IField> = getWOBaseFields(t, customFields).filter(
+    (field) => field.name !== 'image'
+  );
   const defaultShape = {
     title: Yup.string().required(t('required_request_name')),
     ...getCustomFieldsRequiredShape(
@@ -568,23 +582,48 @@ function Requests() {
         {renderAddModal()}
         {renderUpdateModal()}
         <Box justifyContent="center" alignItems="stretch" paddingX={4}>
-          {hasCreatePermission(PermissionEntity.REQUESTS) && (
-            <Box
-              display="flex"
-              flexDirection="row"
-              justifyContent="right"
-              alignItems="center"
-            >
-              <Button
-                startIcon={<AddTwoToneIcon />}
-                sx={{ my: 1 }}
-                variant="contained"
-                onClick={() => setOpenAddModal(true)}
-              >
-                {t('request')}
-              </Button>
-            </Box>
+          {profile && (profile.duty !== 'STANDARD' || user.role.code === 'ADMIN') && (
+            <Repairs />
           )}
+          {profile && profile.duty !== 'STANDARD' && (
+            <Stack
+              direction="row"
+              alignItems="center"
+              justifyContent="space-between"
+              sx={{ py: 1 }}
+            >
+              <Typography fontWeight={600}>
+                {profile.teamName} ·{' '}
+                {profile.duty === 'ORIGIN'
+                  ? 'Lập yêu cầu sửa chữa'
+                  : profile.duty === 'ENGINEERING'
+                  ? 'Duyệt cấp 2'
+                  : 'Duyệt cấp 1'}
+              </Typography>
+              <Button onClick={() => dispatch(getRequests(criteria))}>
+                Làm mới
+              </Button>
+            </Stack>
+          )}
+          {profile &&
+            ['STANDARD', 'ORIGIN'].includes(profile.duty) &&
+            hasCreatePermission(PermissionEntity.REQUESTS) && (
+              <Box
+                display="flex"
+                flexDirection="row"
+                justifyContent="right"
+                alignItems="center"
+              >
+                <Button
+                  startIcon={<AddTwoToneIcon />}
+                  sx={{ my: 1 }}
+                  variant="contained"
+                  onClick={() => setOpenAddModal(true)}
+                >
+                  {t('request')}
+                </Button>
+              </Box>
+            )}
           <Card
             sx={{
               py: 2,
@@ -678,6 +717,12 @@ function Requests() {
           }}
         >
           <RequestDetails
+            profile={profile}
+            onSigned={(signed) => {
+              setCurrentRequest(signed);
+              dispatch(getRequests(criteria));
+              showSnackBar(reviewStatus(signed), 'success');
+            }}
             onClose={handleCloseDetails}
             request={currentRequest}
             handleOpenUpdate={handleOpenUpdate}

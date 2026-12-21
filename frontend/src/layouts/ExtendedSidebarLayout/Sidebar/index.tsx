@@ -1,3 +1,4 @@
+import { t } from 'i18next';
 import { useContext } from 'react';
 import Scrollbar from 'src/components/Scrollbar';
 import { SidebarContext } from 'src/contexts/SidebarContext';
@@ -78,7 +79,7 @@ function Sidebar() {
                       window.open('https://www.intel-loop.com/', '_blank');
                     }}
                   >
-                    Powered by Intelloop
+                    {t('Powered by')} Intelloop
                   </Typography>
                 )}
               </Box>
@@ -137,7 +138,7 @@ function Sidebar() {
                         window.open('https://www.intel-loop.com/', '_blank');
                       }}
                     >
-                      Powered by Intelloop
+                      {t('Powered by')} Intelloop
                     </Typography>
                   )}
                 </Box>

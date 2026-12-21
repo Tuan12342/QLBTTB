@@ -46,8 +46,11 @@ import { AssetStatus, assetStatuses } from '../../../models/owns/asset';
 import { getCustomFieldValuesForDetails } from '../type';
 import { CustomSnackBarContext } from '../../../contexts/CustomSnackBarContext';
 import { getErrorMessage } from '../../../utils/api';
+import { isCurrentReviewer, Review, ReviewProfile } from './Review';
 
 interface RequestDetailsProps {
+  profile?: ReviewProfile;
+  onSigned: (r: Request) => void;
   request: Request;
   handleOpenUpdate: () => void;
   handleOpenDelete: () => void;
@@ -55,6 +58,8 @@ interface RequestDetailsProps {
 }
 
 export default function RequestDetails({
+  profile,
+  onSigned,
   request,
   handleOpenUpdate,
   handleOpenDelete,
@@ -84,6 +89,10 @@ export default function RequestDetails({
   const [isImageViewerOpen, setIsImageViewerOpen] = useState<boolean>(false);
   const [openCancellationModal, setOpenCancellationModal] =
     useState<boolean>(false);
+  const reviewer = isCurrentReviewer(request, profile);
+  const mutable =
+    !request?.reviewTeamId ||
+    (!request.workshopSignedAt && request.createdBy === user.id);
   const onApprove = () => {
     if (approvingRef.current) return;
     approvingRef.current = true;
@@ -175,7 +184,17 @@ export default function RequestDetails({
           )}
         </Box>
         <Box>
-          {!request.cancelled &&
+          {reviewer && (
+            <Button
+              variant="outlined"
+              startIcon={<EditTwoToneIcon />}
+              onClick={handleOpenUpdate}
+            >
+              Sửa phiếu
+            </Button>
+          )}
+          {!reviewer && mutable &&
+            !request.cancelled &&
             hasEditPermission(PermissionEntity.REQUESTS, request) && (
               <IconButton
                 style={{ marginRight: 10 }}
@@ -184,14 +203,25 @@ export default function RequestDetails({
                 <EditTwoToneIcon color="primary" />
               </IconButton>
             )}
-          {hasDeletePermission(PermissionEntity.REQUESTS, request) && (
+          {mutable && hasDeletePermission(PermissionEntity.REQUESTS, request) && (
             <IconButton onClick={handleOpenDelete}>
               <DeleteTwoToneIcon color="error" />
             </IconButton>
           )}
         </Box>
       </Grid>
+      {!!request.reviewTeamId && !request.cancelled && (
+        <Grid item xs={12}>
+          <Review
+            key={request.id}
+            request={request}
+            profile={profile}
+            onSigned={onSigned}
+          />
+        </Grid>
+      )}
       {!showAssetStatuses ? (
+        !request.reviewTeamId &&
         !request.workOrder &&
         !request.cancelled &&
         (hasViewPermission(PermissionEntity.SETTINGS) ||
@@ -208,14 +238,16 @@ export default function RequestDetails({
                 justifyContent: 'space-around'
               }}
             >
-              <Button
-                startIcon={<ClearTwoToneIcon />}
-                onClick={() => setOpenCancellationModal(true)}
-                variant="outlined"
-                disabled={approving}
-              >
-                {t('reject')}
-              </Button>
+              {!request.reviewTeamId && (
+                <Button
+                  startIcon={<ClearTwoToneIcon />}
+                  onClick={() => setOpenCancellationModal(true)}
+                  variant="outlined"
+                  disabled={approving}
+                >
+                  {t('reject')}
+                </Button>
+              )}
               <Button
                 startIcon={
                   approving ? (
@@ -231,7 +263,7 @@ export default function RequestDetails({
                 variant="contained"
                 disabled={approving}
               >
-                {t('approve')}
+                {request.reviewTeamId ? 'Tạo phiếu công việc' : t('approve')}
               </Button>
             </Grid>
           </>
@@ -414,6 +446,7 @@ export default function RequestDetails({
                       'Are you sure you want to remove this file from this Request ?'
                     )}
                     removeDisabled={
+                      !mutable ||
                       !hasEditPermission(PermissionEntity.REQUESTS, request)
                     }
                     files={request.files}
